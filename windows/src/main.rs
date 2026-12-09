@@ -18,5 +18,5 @@ fn main() {
 
 #[cfg(not(windows))]
 fn main() {
-    eprintln!("WA Blur versi ini hanya untuk Windows. Untuk macOS, pakai build.sh di folder induk.");
+    eprintln!("This version of WA Blur is Windows-only. For macOS, use build.sh in the parent folder.");
 }

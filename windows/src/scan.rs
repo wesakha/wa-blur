@@ -146,7 +146,7 @@ impl Scanner {
         let t0 = Instant::now();
         let root = match self.tree(hwnd, true) {
             Ok(r) => r,
-            Err(e) => return format!("Gagal membaca UI Automation: {e}\n"),
+            Err(e) => return format!("Could not read UI Automation: {e}\n"),
         };
         let ms = t0.elapsed().as_millis();
         let _ = writeln!(out, "WA Blur dump");
@@ -168,7 +168,7 @@ impl Scanner {
                 let _ = writeln!(out, "      item {}", fmt_r(it));
             }
         }
-        let _ = writeln!(out, "\n--- tree (koordinat relatif jendela; teks tidak disimpan, hanya panjangnya) ---");
+        let _ = writeln!(out, "\n--- tree (coordinates relative to the window; text is not stored, only its length) ---");
         dump_node(&root, 0, &win, &mut out);
         out
     }

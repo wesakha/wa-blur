@@ -16,11 +16,11 @@ enum Region: String, CaseIterable {
     case chatList, messages, header, composer, updates
     var title: String {
         switch self {
-        case .chatList: return "Daftar chat"
-        case .messages: return "Isi pesan"
-        case .header: return "Nama & info chat (header)"
-        case .composer: return "Kolom ketik pesan"
-        case .updates: return "Daftar status (Updates)"
+        case .chatList: return "Chat list"
+        case .messages: return "Messages"
+        case .header: return "Chat name & info (header)"
+        case .composer: return "Message input box"
+        case .updates: return "Status list (Updates)"
         }
     }
     var defaultOn: Bool { self != .composer }
@@ -391,9 +391,9 @@ final class Controller {
     var onStateChange: (() -> Void)?
     var guardUntil = Date.distantPast
     var statusText: String {
-        if !AXIsProcessTrusted() { return "Status: izin Accessibility BELUM ada" }
-        if !snapshot.ok { return "Status: gagal membaca jendela WhatsApp" }
-        return "Status: OK · \(snapshot.areas.count) area terdeteksi"
+        if !AXIsProcessTrusted() { return "Status: Accessibility permission NOT granted" }
+        if !snapshot.ok { return "Status: could not read the WhatsApp window" }
+        return "Status: OK · \(snapshot.areas.count) areas detected"
     }
 
     func start() {
@@ -489,7 +489,7 @@ final class Controller {
             let guarding = Date() < guardUntil
             for a in snapshot.areas where s.isOn(a.region) {
                 // Seluruh area di-blur; item di bawah kursor "dilubangi" mengikuti bentuk gelembungnya.
-                // Kolom ketik tetap terlihat, kecuali "Kolom ketik pesan" sengaja di-blur.
+                // Kolom ketik tetap terlihat, kecuali "Message input box" sengaja di-blur.
                 var holes: [CGRect] = (a.region == .messages && s.isOn(.composer)) ? [] : a.fixedHoles
                 if s.hoverReveal && !guarding && a.rect.contains(mouseInWin),
                    !a.fixedHoles.contains(where: { $0.contains(mouseInWin) }),
@@ -567,7 +567,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         let s = Settings.shared
 
-        let toggle = NSMenuItem(title: "Blur aktif", action: #selector(toggleEnabled), keyEquivalent: "b")
+        let toggle = NSMenuItem(title: "Blur enabled", action: #selector(toggleEnabled), keyEquivalent: "b")
         toggle.keyEquivalentModifierMask = [.control, .option]
         toggle.state = s.enabled ? .on : .off
         menu.addItem(toggle)
@@ -576,7 +576,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(st)
         menu.addItem(.separator())
 
-        let hdr = NSMenuItem(title: "Bagian yang di-blur", action: nil, keyEquivalent: "")
+        let hdr = NSMenuItem(title: "Blurred areas", action: nil, keyEquivalent: "")
         hdr.isEnabled = false
         menu.addItem(hdr)
         for r in Region.allCases {
@@ -588,12 +588,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
 
-        let hover = NSMenuItem(title: "Buka saat kursor diarahkan (hover)", action: #selector(toggleHover), keyEquivalent: "")
+        let hover = NSMenuItem(title: "Reveal on hover", action: #selector(toggleHover), keyEquivalent: "")
         hover.state = s.hoverReveal ? .on : .off
         menu.addItem(hover)
-        let strength = NSMenuItem(title: "Kekuatan blur", action: nil, keyEquivalent: "")
+        let strength = NSMenuItem(title: "Blur strength", action: nil, keyEquivalent: "")
         let sub = NSMenu()
-        for (title, r) in [("Halus", 4.0), ("Sedang", 6.0), ("Kuat", 10.0)] {
+        for (title, r) in [("Light", 4.0), ("Medium", 6.0), ("Strong", 10.0)] {
             let it = NSMenuItem(title: title, action: #selector(setRadius(_:)), keyEquivalent: "")
             it.representedObject = r
             it.state = s.radius == r ? .on : .off
@@ -602,16 +602,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         strength.submenu = sub
         menu.addItem(strength)
-        let login = NSMenuItem(title: "Jalankan saat login", action: #selector(toggleLogin), keyEquivalent: "")
+        let login = NSMenuItem(title: "Launch at login", action: #selector(toggleLogin), keyEquivalent: "")
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
         menu.addItem(.separator())
 
         if !AXIsProcessTrusted() {
-            menu.addItem(NSMenuItem(title: "⚠︎ Beri izin Accessibility… (sekarang blur seluruh jendela)", action: #selector(openAXSettings), keyEquivalent: ""))
+            menu.addItem(NSMenuItem(title: "⚠︎ Grant Accessibility permission… (blurring the whole window for now)", action: #selector(openAXSettings), keyEquivalent: ""))
             menu.addItem(.separator())
         }
-        menu.addItem(NSMenuItem(title: "Keluar", action: #selector(quit), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit WA Blur", action: #selector(quit), keyEquivalent: "q"))
         for it in menu.items where it.action != nil { it.target = self }
     }
 
@@ -637,8 +637,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             else { try SMAppService.mainApp.register() }
         } catch {
             let a = NSAlert()
-            a.messageText = "Gagal mengubah pengaturan login"
-            a.informativeText = error.localizedDescription + "\n\nCoba pindahkan WA Blur.app ke folder Applications."
+            a.messageText = "Could not change the login setting"
+            a.informativeText = error.localizedDescription + "\n\nTry moving WA Blur.app to the Applications folder."
             a.runModal()
         }
     }

@@ -22,10 +22,10 @@ impl Region {
 
     pub fn title(self) -> &'static str {
         match self {
-            Region::ChatList => "Daftar chat",
-            Region::Messages => "Isi pesan",
-            Region::Header => "Header chat (foto & nama)",
-            Region::Composer => "Kolom ketik pesan",
+            Region::ChatList => "Chat list",
+            Region::Messages => "Messages",
+            Region::Header => "Chat header (photo & name)",
+            Region::Composer => "Message input box",
         }
     }
     fn key(self) -> &'static str {

@@ -5,13 +5,11 @@ A privacy overlay for the **WhatsApp Desktop app on macOS**, with an experimenta
 - The chat list, messages, chat header (photo, name, members) and status list are blurred.
 - Hover over a single message, chat row or the header to reveal just that item.
 - `⌃⌥B` turns the blur on or off from anywhere.
-- The eye icon in the menu bar lets you pick which parts are blurred, toggle hover reveal, set the blur strength (Halus / Sedang / Kuat, i.e. light / medium / strong) and launch at login.
+- The eye icon in the menu bar lets you pick which parts are blurred, toggle hover reveal, set the blur strength (Light / Medium / Strong) and launch at login.
 
 WhatsApp itself is never modified. WA Blur only places a transparent window directly above the WhatsApp window and reads the **positions** of its elements through the Accessibility API. No text (messages, names, numbers) is read, and no data is sent anywhere.
 
 > Personal project, not affiliated with WhatsApp or Meta.
-
-> The app's menus are currently in Indonesian. Menu names below are quoted as they appear, with a translation.
 
 ## Requirements
 
@@ -53,8 +51,8 @@ The [`windows/`](windows) folder contains a Windows 10/11 version written in Rus
 
 This version has not been tuned against the real WhatsApp for Windows yet. If something is off:
 
-- **No blur appears at all:** try **Mode render → Mode B** in the tray menu.
-- **Wrong areas or hover is off:** open a chat in WhatsApp, choose **Simpan struktur UI WhatsApp (debug)** ("Save WhatsApp UI structure") in the tray menu, and attach the `wablur-dump.txt` file from your Desktop to an issue. The file only contains element positions and types (long numbers are masked), never message contents or names.
+- **No blur appears at all:** try **Render mode → Mode B** in the tray menu.
+- **Wrong areas or hover is off:** open a chat in WhatsApp, choose **Save WhatsApp UI structure (debug)** in the tray menu, and attach the `wablur-dump.txt` file from your Desktop to an issue. The file only contains element positions and types (long numbers are masked), never message contents or names.
 
 Build it yourself on Windows (requires [Rust](https://rustup.rs)):
 

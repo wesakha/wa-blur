@@ -266,12 +266,12 @@ impl App {
 
     fn status(&self) -> String {
         if self.wa.is_none() {
-            return "Status: WhatsApp tidak ditemukan".into();
+            return "Status: WhatsApp not found".into();
         }
         match SNAP.lock().unwrap().as_ref() {
-            Some(sn) if sn.ok => format!("Status: OK · {} area · {} ms", sn.areas.len(), sn.ms),
-            Some(_) => "Status: struktur WhatsApp tidak dikenali (blur penuh)".into(),
-            None => "Status: membaca WhatsApp…".into(),
+            Some(sn) if sn.ok => format!("Status: OK · {} areas · {} ms", sn.areas.len(), sn.ms),
+            Some(_) => "Status: WhatsApp layout not recognized (blurring everything)".into(),
+            None => "Status: reading WhatsApp…".into(),
         }
     }
 
@@ -285,7 +285,7 @@ impl App {
             hIcon: if self.s.enabled { self.icon_on } else { self.icon_off },
             ..Default::default()
         };
-        let tip = if self.s.enabled { "WA Blur: aktif (Ctrl+Alt+B)" } else { "WA Blur: mati (Ctrl+Alt+B)" };
+        let tip = if self.s.enabled { "WA Blur: on (Ctrl+Alt+B)" } else { "WA Blur: off (Ctrl+Alt+B)" };
         for (i, c) in tip.encode_utf16().take(nid.szTip.len() - 1).enumerate() {
             nid.szTip[i] = c;
         }
@@ -317,27 +317,27 @@ impl App {
             let sep = |menu: HMENU| {
                 let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
             };
-            add(m, ID_TOGGLE, "Blur aktif\tCtrl+Alt+B", self.s.enabled, true);
+            add(m, ID_TOGGLE, "Blur enabled\tCtrl+Alt+B", self.s.enabled, true);
             add(m, 0, &self.status(), false, false);
             sep(m);
             for (i, r) in Region::ALL.iter().enumerate() {
                 add(m, ID_REGION + i as u32, r.title(), self.s.is_on(*r), true);
             }
             sep(m);
-            add(m, ID_HOVER, "Buka saat kursor di atasnya", self.s.hover, true);
+            add(m, ID_HOVER, "Reveal on hover", self.s.hover, true);
             let sub = CreatePopupMenu().unwrap();
-            add(sub, ID_HALUS, "Halus (blur)", self.s.strength == Strength::Halus, true);
-            add(sub, ID_KUAT, "Kuat (acrylic)", self.s.strength == Strength::Kuat, true);
-            let _ = AppendMenuW(m, MF_POPUP, sub.0 as usize, w!("Kekuatan blur"));
+            add(sub, ID_HALUS, "Light (blur)", self.s.strength == Strength::Halus, true);
+            add(sub, ID_KUAT, "Strong (acrylic)", self.s.strength == Strength::Kuat, true);
+            let _ = AppendMenuW(m, MF_POPUP, sub.0 as usize, w!("Blur strength"));
             let sub2 = CreatePopupMenu().unwrap();
             add(sub2, ID_MODE_A, "Mode A", self.s.mode == RenderMode::A, true);
             add(sub2, ID_MODE_B, "Mode B", self.s.mode == RenderMode::B, true);
-            let _ = AppendMenuW(m, MF_POPUP, sub2.0 as usize, w!("Mode render (coba jika blur tidak muncul)"));
+            let _ = AppendMenuW(m, MF_POPUP, sub2.0 as usize, w!("Render mode (try if no blur appears)"));
             sep(m);
-            add(m, ID_LOGIN, "Jalankan saat login", settings::autostart_enabled(), true);
-            add(m, ID_DUMP, "Simpan struktur UI WhatsApp (debug)…", false, !DUMPING.load(Relaxed));
+            add(m, ID_LOGIN, "Launch at login", settings::autostart_enabled(), true);
+            add(m, ID_DUMP, "Save WhatsApp UI structure (debug)…", false, !DUMPING.load(Relaxed));
             sep(m);
-            add(m, ID_QUIT, "Keluar", false, true);
+            add(m, ID_QUIT, "Quit WA Blur", false, true);
 
             let mut pt = POINT::default();
             let _ = GetCursorPos(&mut pt);
@@ -539,7 +539,7 @@ fn start_dump() {
     std::thread::spawn(|| {
         let h = CUR_WA.load(Relaxed);
         if h == 0 {
-            message("WhatsApp tidak ditemukan. Buka WhatsApp, buka satu chat, lalu coba lagi.");
+            message("WhatsApp not found. Open WhatsApp, open a chat, then try again.");
         } else if let Ok(sc) = Scanner::new() {
             let hwnd = hwnd_of(h);
             let exe = exe_name(window_pid(hwnd));
@@ -547,9 +547,9 @@ fn start_dump() {
             let path = format!("{}\\wablur-dump.txt", desktop_dir());
             match std::fs::write(&path, text) {
                 Ok(_) => message(&format!(
-                    "Struktur UI tersimpan di:\n{path}\n\nFile ini hanya berisi posisi dan jenis elemen, tanpa isi pesan atau nama."
+                    "UI structure saved to:\n{path}\n\nThe file only contains element positions and types, never message contents or names."
                 )),
-                Err(e) => message(&format!("Gagal menyimpan {path}: {e}")),
+                Err(e) => message(&format!("Could not save {path}: {e}")),
             }
         }
         DUMPING.store(false, Relaxed);
@@ -596,7 +596,7 @@ pub fn run() {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let _mutex = CreateMutexW(None, true, w!("Local\\WABlurSingleInstance"));
         if GetLastError() == ERROR_ALREADY_EXISTS {
-            message("WA Blur sudah berjalan. Cari ikonnya di system tray (pojok kanan bawah).");
+            message("WA Blur is already running. Look for its icon in the system tray (bottom right).");
             return;
         }
 
