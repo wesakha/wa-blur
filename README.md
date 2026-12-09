@@ -1,37 +1,39 @@
 # WA Blur
 
-Overlay privasi untuk aplikasi **WhatsApp Desktop di macOS** (versi Windows masih eksperimental). Cara kerjanya mirip extension blur untuk WhatsApp Web:
+A privacy overlay for the **WhatsApp Desktop app on macOS**, with an experimental Windows version. It works like the blur extensions for WhatsApp Web:
 
-- Daftar chat, isi pesan, header chat (foto, nama, anggota), dan daftar status di-blur.
-- Arahkan kursor ke satu pesan, satu baris chat, atau header untuk membuka bagian itu saja.
-- `⌃⌥B` menyalakan atau mematikan blur dari mana saja.
-- Ikon mata di menu bar berisi pilihan bagian yang di-blur, hover on/off, kekuatan blur (Halus/Sedang/Kuat), dan jalankan saat login.
+- The chat list, messages, chat header (photo, name, members) and status list are blurred.
+- Hover over a single message, chat row or the header to reveal just that item.
+- `⌃⌥B` turns the blur on or off from anywhere.
+- The eye icon in the menu bar lets you pick which parts are blurred, toggle hover reveal, set the blur strength (Halus / Sedang / Kuat, i.e. light / medium / strong) and launch at login.
 
-WhatsApp sama sekali tidak diubah. WA Blur hanya memasang jendela transparan tepat di atas jendela WhatsApp dan membaca **posisi** elemen lewat Accessibility API. Tidak ada teks (pesan, nama, nomor) yang dibaca, dan tidak ada data yang dikirim ke mana pun.
+WhatsApp itself is never modified. WA Blur only places a transparent window directly above the WhatsApp window and reads the **positions** of its elements through the Accessibility API. No text (messages, names, numbers) is read, and no data is sent anywhere.
 
-> Proyek pribadi, tidak berafiliasi dengan WhatsApp atau Meta.
+> Personal project, not affiliated with WhatsApp or Meta.
 
-## Kebutuhan
+> The app's menus are currently in Indonesian. Menu names below are quoted as they appear, with a translation.
 
-- macOS 13 Ventura atau lebih baru, di Apple Silicon maupun Intel (termasuk Hackintosh). App-nya universal binary.
-- Aplikasi WhatsApp resmi untuk Mac (bukan WhatsApp Web).
-- Untuk Windows, lihat bagian [Windows (eksperimental)](#windows-eksperimental). Versi Windows adalah app terpisah yang ditulis dengan Rust.
+## Requirements
 
-## Pasang dari GitHub Releases
+- macOS 13 Ventura or later, on Apple Silicon or Intel (including Hackintosh). The app is a universal binary.
+- The official WhatsApp app for Mac (not WhatsApp Web).
+- For Windows, see [Windows (experimental)](#windows-experimental). The Windows version is a separate app written in Rust.
 
-1. Unduh `WA-Blur-macOS.zip` dari halaman **Releases**, lalu ekstrak.
-2. Pindahkan `WA Blur.app` ke folder **Applications**.
-3. App ini tidak di-notarize Apple, jadi macOS akan memblokirnya saat pertama dibuka. Jalankan sekali di Terminal:
+## Install from GitHub Releases
+
+1. Download `WA-Blur-macOS.zip` from the **Releases** page and unzip it.
+2. Move `WA Blur.app` to your **Applications** folder.
+3. The app is not notarized by Apple, so macOS blocks it on first launch. Run this once in Terminal:
 
    ```bash
    xattr -dr com.apple.quarantine "/Applications/WA Blur.app"
    ```
 
-4. Buka WA Blur, lalu beri izin di **System Settings → Privacy & Security → Accessibility → WA Blur**. Selama izin belum ada, seluruh jendela WhatsApp di-blur, jadi tetap aman.
+4. Open WA Blur, then grant access in **System Settings → Privacy & Security → Accessibility → WA Blur**. Until access is granted, the whole WhatsApp window is blurred, so nothing leaks in the meantime.
 
-## Build sendiri
+## Build it yourself
 
-Butuh Xcode atau Command Line Tools (`xcode-select --install`).
+Requires Xcode or the Command Line Tools (`xcode-select --install`).
 
 ```bash
 ./build.sh
@@ -39,40 +41,44 @@ cp -R "build/WA Blur.app" /Applications/
 open "/Applications/WA Blur.app"
 ```
 
-> App di-sign ad-hoc, jadi setiap kali di-build ulang, izin Accessibility harus dihapus lalu diberikan lagi (atau jalankan `tccutil reset Accessibility local.wablur.WABlur`).
+> The app is ad-hoc signed, so after every rebuild the Accessibility permission has to be removed and granted again (or run `tccutil reset Accessibility local.wablur.WABlur`).
 
-## Windows (eksperimental)
+## Windows (experimental)
 
-Folder [`windows/`](windows) berisi versi Windows 10/11 yang ditulis dengan Rust. Hasilnya satu file `WA Blur.exe` tanpa installer dan tanpa runtime tambahan. Cara kerjanya sama dengan versi Mac: overlay tembus-klik di atas jendela WhatsApp, dengan posisi elemen dibaca lewat UI Automation. WhatsApp untuk Windows memakai WebView2, jadi elemen dikenali dari id halaman WhatsApp Web (`pane-side`, `main`).
+The [`windows/`](windows) folder contains a Windows 10/11 version written in Rust. It builds to a single `WA Blur.exe` with no installer and no extra runtime. It works the same way as the Mac version: a click-through overlay above the WhatsApp window, with element positions read through UI Automation. WhatsApp for Windows runs on WebView2, so elements are recognized by the ids of the WhatsApp Web page (`pane-side`, `main`).
 
-1. Unduh `WA-Blur-Windows.zip` dari **Releases** (atau dari tab **Actions** untuk build terbaru), lalu ekstrak.
-2. Jalankan `WA Blur.exe`. Windows SmartScreen mungkin memperingatkan karena app tidak di-sign; pilih **More info → Run anyway**.
-3. Ikonnya muncul di system tray (pojok kanan bawah). Klik untuk membuka menu. `Ctrl+Alt+B` menyalakan atau mematikan blur.
+1. Download `WA-Blur-Windows.zip` from **Releases** (or from the **Actions** tab for the latest build) and unzip it.
+2. Run `WA Blur.exe`. Windows SmartScreen may warn you because the app is not signed; choose **More info → Run anyway**.
+3. The icon appears in the system tray (bottom right). Click it to open the menu. `Ctrl+Alt+B` turns the blur on or off.
 
-Versi ini belum disetel dengan WhatsApp Windows yang sebenarnya. Kalau ada yang tidak pas:
+This version has not been tuned against the real WhatsApp for Windows yet. If something is off:
 
-- **Blur tidak muncul sama sekali:** coba **Mode render → Mode B** di menu tray.
-- **Area salah atau hover meleset:** buka satu chat di WhatsApp, pilih **Simpan struktur UI WhatsApp (debug)** di menu tray, lalu kirim file `wablur-dump.txt` dari Desktop. File itu hanya berisi posisi dan jenis elemen (angka panjang disamarkan), tanpa isi pesan atau nama.
+- **No blur appears at all:** try **Mode render → Mode B** in the tray menu.
+- **Wrong areas or hover is off:** open a chat in WhatsApp, choose **Simpan struktur UI WhatsApp (debug)** ("Save WhatsApp UI structure") in the tray menu, and attach the `wablur-dump.txt` file from your Desktop to an issue. The file only contains element positions and types (long numbers are masked), never message contents or names.
 
-Build sendiri di Windows (butuh [Rust](https://rustup.rs)):
+Build it yourself on Windows (requires [Rust](https://rustup.rs)):
 
 ```bash
 cd windows
 cargo build --release
 ```
 
-## Rilis otomatis
+## Automatic releases
 
-GitHub Actions (`.github/workflows/build.yml`) mem-build app macOS dan Windows di setiap push ke `main`; hasilnya bisa diunduh dari tab **Actions**. Untuk membuat Release:
+GitHub Actions (`.github/workflows/build.yml`) builds the macOS and Windows apps on every push to `main`; the results can be downloaded from the **Actions** tab. To publish a Release:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-## Catatan
+## Notes
 
-- Untuk screen share di Zoom/Meet, pilih **share seluruh layar**. Kalau yang dibagikan hanya jendela WhatsApp, overlay tidak ikut terekam.
-- Saat jendela WhatsApp di-resize, isi jendela di-blur penuh sesaat sampai posisi elemen terbaca ulang. Hal yang sama terjadi sekitar 0,25 detik setelah scroll atau klik.
-- Yang diikuti hanya jendela WhatsApp utama (yang terbesar).
-- Elemen dikenali dari identifier internal WhatsApp (`ChatMessagesTableView`, `WAMessageBubbleTableViewCell`, dan lain-lain). Kalau update WhatsApp mengganti identifier tersebut, area yang tidak dikenali tidak akan ter-blur. Diuji dengan WhatsApp 26.46.74 di macOS 27.
+- For screen sharing in Zoom/Meet, choose **share entire screen**. If you share only the WhatsApp window, the overlay is not captured.
+- While the WhatsApp window is being resized, its whole content is blurred briefly until element positions are read again. Hover reveal also pauses for about 0.25 seconds after scrolling or clicking.
+- Only the main (largest) WhatsApp window is tracked.
+- Elements are recognized by WhatsApp's internal identifiers (`ChatMessagesTableView`, `WAMessageBubbleTableViewCell`, and others). If a WhatsApp update changes them, unrecognized areas will not be blurred. Tested with WhatsApp 26.46.74 on macOS 27.
+
+## License
+
+[MIT](LICENSE)
